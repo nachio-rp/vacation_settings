@@ -1,0 +1,118 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Vacation settings",
+        "description": "This integration sets heaters to a fixed temperature, keeps sockets in a fixed state and disables automations for a period you choose. You pick the devices afterwards under \"Configure\"."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "The integration is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Vacation settings",
+        "description": "Choose what you want to change. \"Save\" applies all changes.",
+        "menu_options": {
+          "heaters": "Heaters",
+          "sockets": "Sockets",
+          "automations": "Automations",
+          "save": "Save and finish"
+        }
+      },
+      "heaters": {
+        "title": "Heaters",
+        "description": "Choose all heaters (climate entities) that are set to a fixed temperature during the vacation.",
+        "data": {
+          "entities": "Heaters"
+        }
+      },
+      "heater_value": {
+        "title": "Vacation temperature",
+        "description": "Target temperature for {entity}",
+        "data": {
+          "temperature": "Temperature"
+        }
+      },
+      "sockets": {
+        "title": "Sockets",
+        "description": "Choose all sockets that are kept in a fixed state during the vacation.",
+        "data": {
+          "entities": "Sockets"
+        }
+      },
+      "socket_value": {
+        "title": "Socket state",
+        "description": "State for {entity}",
+        "data": {
+          "state": "State"
+        }
+      },
+      "automations": {
+        "title": "Automations",
+        "description": "Choose all automations that are disabled during the vacation. At the end only those that were active before are enabled again.",
+        "data": {
+          "entities": "Automations"
+        }
+      }
+    }
+  },
+  "selector": {
+    "socket_state": {
+      "options": {
+        "on": "On",
+        "off": "Off"
+      }
+    }
+  },
+  "entity": {
+    "switch": {
+      "vacation_mode": {
+        "name": "Vacation mode"
+      }
+    },
+    "datetime": {
+      "start": {
+        "name": "Start"
+      },
+      "end_heaters": {
+        "name": "End heaters"
+      },
+      "end_sockets": {
+        "name": "End sockets"
+      },
+      "end_automations": {
+        "name": "End automations"
+      }
+    },
+    "button": {
+      "clear_end_heaters": {
+        "name": "Clear end heaters"
+      },
+      "clear_end_sockets": {
+        "name": "Clear end sockets"
+      },
+      "clear_end_automations": {
+        "name": "Clear end automations"
+      }
+    },
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "inactive": "Inactive",
+          "scheduled": "Scheduled",
+          "active": "Active",
+          "finished": "Finished"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "end_before_start": {
+      "message": "An end must be after the start."
+    }
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Urlaubseinstellungen",
+        "description": "Mit dieser Integration stellst du Heizkörper auf eine feste Temperatur, schaltest Steckdosen auf einen festen Zustand und deaktivierst Automationen – für einen frei wählbaren Zeitraum. Die Geräte wählst du danach unter „Konfigurieren“ aus."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Die Integration ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Urlaubseinstellungen",
+        "description": "Wähle, was du ändern möchtest. Mit „Speichern“ werden alle Änderungen übernommen.",
+        "menu_options": {
+          "heaters": "Heizkörper",
+          "sockets": "Steckdosen",
+          "automations": "Automationen",
+          "save": "Speichern und beenden"
+        }
+      },
+      "heaters": {
+        "title": "Heizkörper",
+        "description": "Wähle alle Heizkörper (climate-Entitäten), die im Urlaub auf eine feste Temperatur gestellt werden.",
+        "data": {
+          "entities": "Heizkörper"
+        }
+      },
+      "heater_value": {
+        "title": "Urlaubstemperatur",
+        "description": "Zieltemperatur für {entity}",
+        "data": {
+          "temperature": "Temperatur"
+        }
+      },
+      "sockets": {
+        "title": "Steckdosen",
+        "description": "Wähle alle Steckdosen, die im Urlaub in einem festen Zustand gehalten werden.",
+        "data": {
+          "entities": "Steckdosen"
+        }
+      },
+      "socket_value": {
+        "title": "Zustand der Steckdose",
+        "description": "Zustand für {entity}",
+        "data": {
+          "state": "Zustand"
+        }
+      },
+      "automations": {
+        "title": "Automationen",
+        "description": "Wähle alle Automationen, die im Urlaub deaktiviert werden. Am Ende werden nur die wieder aktiviert, die vorher aktiv waren.",
+        "data": {
+          "entities": "Automationen"
+        }
+      }
+    }
+  },
+  "selector": {
+    "socket_state": {
+      "options": {
+        "on": "Ein",
+        "off": "Aus"
+      }
+    }
+  },
+  "entity": {
+    "switch": {
+      "vacation_mode": {
+        "name": "Urlaubsmodus"
+      }
+    },
+    "datetime": {
+      "start": {
+        "name": "Start"
+      },
+      "end_heaters": {
+        "name": "Ende Heizkörper"
+      },
+      "end_sockets": {
+        "name": "Ende Steckdosen"
+      },
+      "end_automations": {
+        "name": "Ende Automationen"
+      }
+    },
+    "button": {
+      "clear_end_heaters": {
+        "name": "Ende Heizkörper löschen"
+      },
+      "clear_end_sockets": {
+        "name": "Ende Steckdosen löschen"
+      },
+      "clear_end_automations": {
+        "name": "Ende Automationen löschen"
+      }
+    },
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "inactive": "Inaktiv",
+          "scheduled": "Geplant",
+          "active": "Aktiv",
+          "finished": "Beendet"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "end_before_start": {
+      "message": "Ein Ende muss nach dem Start liegen."
+    }
+  }
+}

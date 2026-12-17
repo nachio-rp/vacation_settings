@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Any
 
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, State, callback
-from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.event import (
     async_call_later,
     async_track_point_in_time,
@@ -261,15 +261,17 @@ class VacationManager:
         else:
             ends[CATEGORY_BY_END_KEY[key]] = value
 
-        invalid = first_invalid_end(start, ends)
-        if invalid is not None:
-            raise ServiceValidationError(
-                translation_domain=DOMAIN,
-                translation_key="end_before_start",
-            )
-
+        # Values are always accepted. The date and time pickers of Home Assistant
+        # send the date first (with 00:00), so an exception here would make it
+        # impossible to enter an end on the same day as the start. An end that
+        # is not after the start is shown in the status sensor instead.
         self.start = start
         self.ends = ends
+        invalid = first_invalid_end(start, ends)
+        if invalid is not None:
+            _LOGGER.warning(
+                "%s is not after the start, that category will not be active", invalid
+            )
         await self._async_save()
         await self.async_evaluate()
 

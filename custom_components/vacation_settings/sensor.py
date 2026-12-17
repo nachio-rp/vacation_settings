@@ -16,6 +16,7 @@ from .const import (
     STATUS_OPTIONS,
 )
 from .entity import VacationEntity
+from .logic import first_invalid_end
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
@@ -59,6 +60,7 @@ class VacationStatusSensor(SensorEntity, VacationEntity):
         for key in (KEY_START, KEY_END_HEATERS, KEY_END_SOCKETS, KEY_END_AUTOMATIONS):
             value = manager.get_datetime(key)
             attributes[key] = dt_util.as_local(value).isoformat() if value else None
+        attributes["invalid_end"] = first_invalid_end(manager.start, manager.ends)
         next_change = manager.next_change
         attributes["next_change"] = (
             dt_util.as_local(next_change).isoformat() if next_change else None

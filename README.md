@@ -32,7 +32,7 @@ Am Ende jeder Gruppe wird der **ursprüngliche Zustand wiederhergestellt**.
 | Buttons **Ende … löschen** | Leeren das jeweilige Ende (ein Datumsfeld lässt sich in der Oberfläche nicht leeren). |
 | Sensor **Status** | `inactive`, `scheduled`, `active`, `finished` plus Attribute je Gruppe und `next_change`. |
 
-Ein Ende muss nach dem Start liegen, sonst wird die Eingabe abgelehnt. Für einen **neuen Urlaub** zuerst die Enden setzen (oder löschen) und danach den Start, sonst meldet die Prüfung, dass ein altes Ende vor dem neuen Start liegt.
+Ein Ende sollte nach dem Start liegen. Die Eingabe wird immer gespeichert (die Datumsauswahl von Home Assistant setzt zuerst 00:00 Uhr, erst danach die Uhrzeit). Liegt ein Ende nicht nach dem Start, ist dieser Bereich nicht aktiv, und der Status-Sensor zeigt das im Attribut `invalid_end` an.
 
 ### Verhalten im Detail
 
@@ -77,7 +77,7 @@ At the end of each group the **original state is restored**.
 | **Clear end …** buttons | Empty the respective end. |
 | **Status** sensor | `inactive`, `scheduled`, `active`, `finished` plus attributes per group and `next_change`. |
 
-An end must be after the start, otherwise the input is rejected.
+An end should be after the start. Input is always saved (the Home Assistant date picker sets 00:00 first, the time afterwards). If an end is not after the start, that category is not active and the status sensor shows it in the `invalid_end` attribute.
 
 ### License
 

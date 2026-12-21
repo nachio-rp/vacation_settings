@@ -69,6 +69,9 @@
   },
   "entity": {
     "switch": {
+      "pause": {
+        "name": "Interrupt vacation"
+      },
       "vacation_mode": {
         "name": "Vacation mode"
       }
@@ -105,12 +108,24 @@
           "inactive": "Inactive",
           "scheduled": "Scheduled",
           "active": "Active",
+          "paused": "Interrupted",
           "finished": "Finished"
         }
+      },
+      "pause_until": {
+        "name": "Interruption until"
+      }
+    },
+    "number": {
+      "pause_hours": {
+        "name": "Interruption duration"
       }
     }
   },
   "exceptions": {
+    "pause_needs_vacation": {
+      "message": "The vacation can only be interrupted while it is active."
+    },
     "end_before_start": {
       "message": "An end must be after the start."
     }

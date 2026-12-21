@@ -41,6 +41,12 @@ def test_next_change_picks_earliest_future_date():
     assert next_change(False, None, ends, NOW) is None
 
 
+def test_next_change_includes_end_of_pause():
+    ends = {"heaters": NOW + 3 * HOUR, "sockets": None, "automations": None}
+    assert next_change(True, None, ends, NOW, NOW + HOUR) == NOW + HOUR
+    assert next_change(True, None, ends, NOW, NOW - HOUR) == NOW + 3 * HOUR
+
+
 def test_end_must_be_after_start():
     ends = {"heaters": NOW, "sockets": None, "automations": None}
     assert first_invalid_end(NOW + HOUR, ends) == "end_heaters"

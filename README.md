@@ -30,7 +30,20 @@ Am Ende jeder Gruppe wird der **ursprüngliche Zustand wiederhergestellt**.
 | **Start** | Gemeinsamer Beginn (Datum + Uhrzeit). Leer = sofort beim Einschalten. |
 | **Ende Heizkörper / Steckdosen / Automationen** | Jeweils eigenes Ende. Leer = gilt, bis du den Schalter ausschaltest. |
 | Buttons **Ende … löschen** | Leeren das jeweilige Ende (ein Datumsfeld lässt sich in der Oberfläche nicht leeren). |
-| Sensor **Status** | `inactive`, `scheduled`, `active`, `finished` plus Attribute je Gruppe und `next_change`. |
+| Sensor **Status** | `inactive`, `scheduled`, `active`, `paused`, `finished` plus Attribute je Gruppe und `next_change`. |
+| Regler **Dauer der Unterbrechung** | 0,5 bis 20 Stunden (in 0,5-Schritten). |
+| Schalter **Urlaub unterbrechen** | Ein = Unterbrechung für die eingestellte Dauer. Aus = sofort zurück in den Urlaub. |
+| Sensor **Unterbrechung bis** | Ende der laufenden Unterbrechung (sonst leer). |
+
+#### Urlaub unterbrechen
+
+Willst du kurz Strom, Heizung oder Automationen nutzen: Dauer am Regler wählen und **Urlaub unterbrechen** einschalten. Dann gilt für die Dauer:
+
+- **Heizkörper** haben wieder ihre ursprüngliche Temperatur und werden nicht zurückgesetzt.
+- **Steckdosen** sind eingeschaltet.
+- **Automationen**, die vorher aktiv waren, sind wieder aktiviert. Sie werden nicht nachträglich ausgeführt, nur beim nächsten echten Auslöser (auch einer, der gerade fällig ist).
+
+Nach Ablauf oder beim Ausschalten des Schalters gilt wieder der Urlaub. Die Originalwerte von vor dem Urlaub bleiben dabei erhalten. Die Unterbrechung überlebt einen Neustart. Wird der Urlaubsmodus ausgeschaltet oder endet ein Bereich, endet die Unterbrechung dafür. Sie lässt sich nur starten, solange der Urlaub aktiv ist. Ändert man den Regler während einer Unterbrechung, läuft die Dauer ab diesem Moment neu.
 
 Ein Ende sollte nach dem Start liegen. Die Eingabe wird immer gespeichert (die Datumsauswahl von Home Assistant setzt zuerst 00:00 Uhr, erst danach die Uhrzeit). Liegt ein Ende nicht nach dem Start, ist dieser Bereich nicht aktiv, und der Status-Sensor zeigt das im Attribut `invalid_end` an.
 
@@ -75,7 +88,20 @@ At the end of each group the **original state is restored**.
 | **Start** | Shared start (date + time). Empty = immediately when switched on. |
 | **End heaters / sockets / automations** | Separate ends. Empty = applies until you switch the mode off. |
 | **Clear end …** buttons | Empty the respective end. |
-| **Status** sensor | `inactive`, `scheduled`, `active`, `finished` plus attributes per group and `next_change`. |
+| **Status** sensor | `inactive`, `scheduled`, `active`, `paused`, `finished` plus attributes per group and `next_change`. |
+| **Interruption duration** slider | 0.5 to 20 hours (0.5 steps). |
+| Switch **Interrupt vacation** | On = interruption for the chosen duration. Off = back to vacation right away. |
+| **Interruption until** sensor | End of the running interruption (empty otherwise). |
+
+#### Interrupting the vacation
+
+To use power, heating or automations for a while: choose the duration with the slider and switch on **Interrupt vacation**. For that time:
+
+- **Heaters** have their original temperature again and are not reset.
+- **Sockets** are switched on.
+- **Automations** that were enabled before are enabled again. They are not run retroactively, only at their next real trigger (also one that is due right now).
+
+When the time is over, or when you switch the switch off, the vacation applies again. The original values from before the vacation are kept. The interruption survives a restart. Switching the vacation mode off, or the end of a category, ends the interruption for it. It can only be started while the vacation is active. Changing the slider during an interruption restarts the duration from that moment.
 
 An end should be after the start. Input is always saved (the Home Assistant date picker sets 00:00 first, the time afterwards). If an end is not after the start, that category is not active and the status sensor shows it in the `invalid_end` attribute.
 

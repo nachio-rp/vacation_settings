@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import asyncio
 from collections import deque
+from datetime import timedelta
 import logging
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, State, callback
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.event import (
     async_call_later,
     async_track_point_in_time,
@@ -36,11 +37,15 @@ from .const import (
     LOOP_GUARD_DELAY,
     LOOP_GUARD_MAX_CORRECTIONS,
     LOOP_GUARD_WINDOW,
+    PAUSE_DEFAULT_HOURS,
+    PAUSE_MAX_HOURS,
+    PAUSE_MIN_HOURS,
     PHASE_ACTIVE,
     RESTORE_RETRY_ATTEMPTS,
     RESTORE_RETRY_DELAY,
     SOCKET_OFF,
     SOCKET_ON,
+    STATUS_PAUSED,
     STORAGE_VERSION,
     TEMPERATURE_TOLERANCE,
 )
@@ -86,6 +91,11 @@ class VacationManager:
         self.snapshots: dict[str, dict[str, Any]] = {cat: {} for cat in CATEGORIES}
         # Whether the rules of a category are currently applied.
         self.applied: dict[str, bool] = dict.fromkeys(CATEGORIES, False)
+        # Interruption of the vacation: until when, for how many hours it is
+        # started, and the categories that are currently set to the normal state.
+        self.pause_until: datetime | None = None
+        self.pause_hours = PAUSE_DEFAULT_HOURS
+        self.paused: set[str] = set()
 
         # Runtime state.
         self._lock = asyncio.Lock()
@@ -115,6 +125,9 @@ class VacationManager:
         }
         stored_applied = data.get("applied", {})
         self.applied = {cat: bool(stored_applied.get(cat, False)) for cat in CATEGORIES}
+        self.pause_until = _parse_datetime(data.get("pause_until"))
+        self.pause_hours = _as_float(data.get("pause_hours"), PAUSE_DEFAULT_HOURS)
+        self.paused = {cat for cat in data.get("paused", []) if cat in CATEGORIES}
 
     async def _async_save(self) -> None:
         """Save the persistent state."""
@@ -128,6 +141,9 @@ class VacationManager:
                 },
                 "snapshots": self.snapshots,
                 "applied": self.applied,
+                "pause_until": self.pause_until.isoformat() if self.pause_until else None,
+                "pause_hours": self.pause_hours,
+                "paused": sorted(self.paused),
             }
         )
 
@@ -227,13 +243,30 @@ class VacationManager:
     @property
     def status(self) -> str:
         """Return the overall status."""
+        if self.pause_active:
+            return STATUS_PAUSED
         configured = [cat for cat in CATEGORIES if self.devices(cat)]
         return overall_status(self.phases(), configured)
 
     @property
     def next_change(self) -> datetime | None:
         """Return the next moment at which a phase changes."""
-        return next_change(self.enabled, self.start, self.ends, dt_util.utcnow())
+        return next_change(
+            self.enabled,
+            self.start,
+            self.ends,
+            dt_util.utcnow(),
+            self.pause_until,
+        )
+
+    @property
+    def pause_active(self) -> bool:
+        """Return whether the vacation is interrupted right now."""
+        return (
+            self.enabled
+            and self.pause_until is not None
+            and dt_util.utcnow() < self.pause_until
+        )
 
     def get_datetime(self, key: str) -> datetime | None:
         """Return the value of one of the datetime entities."""
@@ -248,6 +281,28 @@ class VacationManager:
     async def async_set_enabled(self, enabled: bool) -> None:
         """Switch the vacation mode on or off. Off cancels everything."""
         self.enabled = enabled
+        self.pause_until = None
+        await self._async_save()
+        await self.async_evaluate()
+
+    async def async_set_pause(self, active: bool) -> None:
+        """Interrupt the vacation for the chosen hours, or end the interruption."""
+        if active:
+            if not self.enabled or not any(self.applied.values()):
+                raise ServiceValidationError(
+                    translation_domain=DOMAIN, translation_key="pause_needs_vacation"
+                )
+            self.pause_until = dt_util.utcnow() + timedelta(hours=self.pause_hours)
+        else:
+            self.pause_until = None
+        await self._async_save()
+        await self.async_evaluate()
+
+    async def async_set_pause_hours(self, hours: float) -> None:
+        """Set the duration of the interruption (restarts a running one)."""
+        self.pause_hours = min(max(float(hours), PAUSE_MIN_HOURS), PAUSE_MAX_HOURS)
+        if self.pause_active:
+            self.pause_until = dt_util.utcnow() + timedelta(hours=self.pause_hours)
         await self._async_save()
         await self.async_evaluate()
 
@@ -286,12 +341,25 @@ class VacationManager:
             return
         async with self._lock:
             now = dt_util.utcnow()
+            if self.pause_until is not None and (
+                not self.enabled or now >= self.pause_until
+            ):
+                # The interruption is over (or the vacation was cancelled).
+                self.pause_until = None
+                await self._async_save()
+            paused = self.pause_until is not None
             for category in CATEGORIES:
                 phase = self.phase(category, now)
                 if phase == PHASE_ACTIVE:
                     if self.applied[category]:
-                        await self._reconcile(category)
-                    else:
+                        if paused:
+                            if category not in self.paused:
+                                await self._pause(category)
+                        elif category in self.paused:
+                            await self._resume(category)
+                        else:
+                            await self._reconcile(category)
+                    elif not paused:
                         await self._activate(category)
                 elif self.applied[category]:
                     await self._deactivate(category)
@@ -304,7 +372,7 @@ class VacationManager:
         if self._unsub_timer is not None:
             self._unsub_timer()
             self._unsub_timer = None
-        when = next_change(self.enabled, self.start, self.ends, now)
+        when = next_change(self.enabled, self.start, self.ends, now, self.pause_until)
         if when is not None:
             self._unsub_timer = async_track_point_in_time(
                 self.hass, self._async_timer_fired, when
@@ -352,7 +420,42 @@ class VacationManager:
             await self._restore(category, entity_id, original)
         self.snapshots[category] = {}
         self.applied[category] = False
+        self.paused.discard(category)
         await self._async_save()
+
+    async def _pause(self, category: str) -> None:
+        """Interrupt the vacation: put the devices of a category to normal.
+
+        The original values stay remembered, so that the real end of the
+        vacation still restores the state from before the vacation.
+        """
+        _LOGGER.info("Vacation is interrupted for %s", category)
+        self._unsubscribe(category)
+        devices = self.devices(category)
+        for entity_id in devices:
+            self._cancel_loop_retry(entity_id)
+        if category == CAT_SOCKETS:
+            for entity_id in devices:
+                await self._restore(category, entity_id, SOCKET_ON)
+        else:
+            for entity_id, original in list(self.snapshots[category].items()):
+                await self._restore(category, entity_id, original)
+        self.paused.add(category)
+        await self._async_save()
+
+    async def _resume(self, category: str) -> None:
+        """The interruption is over: enforce the vacation state again."""
+        _LOGGER.info("Vacation continues for %s", category)
+        self.paused.discard(category)
+        for entity_id in self.devices(category):
+            unsub = self._restore_retries.pop(entity_id, None)
+            if unsub is not None:
+                unsub()
+            self._corrections.pop(entity_id, None)
+        await self._async_save()
+        self._subscribe(category)
+        for entity_id in self.devices(category):
+            await self._enforce(category, entity_id)
 
     # ------------------------------------------------------------------
     # State listeners

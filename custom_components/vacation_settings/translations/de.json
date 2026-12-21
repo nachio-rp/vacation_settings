@@ -71,6 +71,14 @@
     "switch": {
       "vacation_mode": {
         "name": "Urlaubsmodus"
+      },
+      "pause": {
+        "name": "Urlaub unterbrechen"
+      }
+    },
+    "number": {
+      "pause_hours": {
+        "name": "Dauer der Unterbrechung"
       }
     },
     "datetime": {
@@ -105,12 +113,19 @@
           "inactive": "Inaktiv",
           "scheduled": "Geplant",
           "active": "Aktiv",
+          "paused": "Unterbrochen",
           "finished": "Beendet"
         }
+      },
+      "pause_until": {
+        "name": "Unterbrechung bis"
       }
     }
   },
   "exceptions": {
+    "pause_needs_vacation": {
+      "message": "Der Urlaub kann nur unterbrochen werden, solange er aktiv ist."
+    },
     "end_before_start": {
       "message": "Ein Ende muss nach dem Start liegen."
     }

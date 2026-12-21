@@ -78,11 +78,14 @@ def next_change(
     start: datetime | None,
     ends: dict[str, datetime | None],
     now: datetime,
+    pause_until: datetime | None = None,
 ) -> datetime | None:
     """Return the next moment at which a phase changes, or None."""
     if not enabled:
         return None
     candidates: list[datetime] = []
+    if pause_until is not None and pause_until > now:
+        candidates.append(pause_until)
     if start is not None and start > now:
         candidates.append(start)
     for end in ends.values():

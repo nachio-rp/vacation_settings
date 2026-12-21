@@ -42,7 +42,20 @@ STATUS_INACTIVE = "inactive"
 STATUS_SCHEDULED = "scheduled"
 STATUS_ACTIVE = "active"
 STATUS_FINISHED = "finished"
-STATUS_OPTIONS = [STATUS_INACTIVE, STATUS_SCHEDULED, STATUS_ACTIVE, STATUS_FINISHED]
+STATUS_PAUSED = "paused"  # vacation interrupted for a number of hours
+STATUS_OPTIONS = [
+    STATUS_INACTIVE,
+    STATUS_SCHEDULED,
+    STATUS_ACTIVE,
+    STATUS_PAUSED,
+    STATUS_FINISHED,
+]
+
+# Interrupting the vacation for a number of hours.
+PAUSE_MIN_HOURS = 0.5
+PAUSE_MAX_HOURS = 20.0
+PAUSE_STEP_HOURS = 0.5
+PAUSE_DEFAULT_HOURS = 2.0
 
 SOCKET_ON = "on"
 SOCKET_OFF = "off"

@@ -19,6 +19,8 @@ from .entity import VacationEntity
 from .logic import first_invalid_end
 
 if TYPE_CHECKING:
+    from datetime import datetime
+
     from homeassistant.core import HomeAssistant
     from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
@@ -32,7 +34,24 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up the status sensor."""
-    async_add_entities([VacationStatusSensor(entry.runtime_data)])
+    manager = entry.runtime_data
+    async_add_entities([VacationStatusSensor(manager), PauseUntilSensor(manager)])
+
+
+class PauseUntilSensor(SensorEntity, VacationEntity):
+    """Show until when the vacation is interrupted (empty if it is not)."""
+
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+
+    def __init__(self, manager: VacationManager) -> None:
+        """Initialize the sensor."""
+        VacationEntity.__init__(self, manager, "pause_until")
+
+    @property
+    def native_value(self) -> datetime | None:
+        """Return the end of the interruption, or None."""
+        manager = self._manager
+        return manager.pause_until if manager.pause_active else None
 
 
 class VacationStatusSensor(SensorEntity, VacationEntity):

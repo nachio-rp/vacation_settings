@@ -11,6 +11,7 @@ from .manager import VacationManager
 PLATFORMS: list[Platform] = [
     Platform.BUTTON,
     Platform.DATETIME,
+    Platform.NUMBER,
     Platform.SENSOR,
     Platform.SWITCH,
 ]

@@ -21,7 +21,8 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up the switch."""
-    async_add_entities([VacationModeSwitch(entry.runtime_data)])
+    manager = entry.runtime_data
+    async_add_entities([VacationModeSwitch(manager), VacationPauseSwitch(manager)])
 
 
 class VacationModeSwitch(SwitchEntity, VacationEntity):
@@ -43,3 +44,26 @@ class VacationModeSwitch(SwitchEntity, VacationEntity):
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Cancel the vacation: restore everything."""
         await self._manager.async_set_enabled(False)
+
+
+class VacationPauseSwitch(SwitchEntity, VacationEntity):
+    """Interrupt the vacation for the chosen hours. Off returns to vacation."""
+
+    _attr_icon = "mdi:pause-circle-outline"
+
+    def __init__(self, manager) -> None:  # noqa: ANN001
+        """Initialize the switch."""
+        VacationEntity.__init__(self, manager, "pause")
+
+    @property
+    def is_on(self) -> bool:
+        """Return whether the vacation is interrupted right now."""
+        return self._manager.pause_active
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """Interrupt the vacation: heaters, sockets and automations back to normal."""
+        await self._manager.async_set_pause(True)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        """Return to the vacation right away."""
+        await self._manager.async_set_pause(False)

@@ -1,6 +1,7 @@
 {
   "domain": "vacation_settings",
   "name": "Urlaubseinstellungen",
+  "categories": ["climate.thermostats_heating", "plugs_switches"],
   "codeowners": ["@nachio-rp"],
   "config_flow": true,
   "documentation": "https://github.com/nachio-rp/vacation_settings",

@@ -21,6 +21,7 @@ from .const import (
     STATUS_FINISHED,
     STATUS_INACTIVE,
     STATUS_SCHEDULED,
+    UNIT_SECONDS,
 )
 
 __all__ = [
@@ -28,6 +29,8 @@ __all__ = [
     "CAT_HEATERS",
     "CAT_SOCKETS",
     "category_phase",
+    "countdown_text",
+    "vacation_end",
     "first_invalid_end",
     "next_change",
     "overall_status",
@@ -106,3 +109,54 @@ def first_invalid_end(
         if end is not None and end <= start:
             return key
     return None
+
+
+_UNIT_LABELS = {
+    # unit: (German singular, German plural, English)
+    "days": ("Tag", "Tage", "d"),
+    "hours": ("Std", "Std", "h"),
+    "minutes": ("Min", "Min", "min"),
+    "seconds": ("Sek", "Sek", "s"),
+}
+
+
+def countdown_text(seconds: float, units: list[str], german: bool) -> str:
+    """Format a remaining duration with the chosen units.
+
+    The largest chosen unit takes everything above it, what is smaller than
+    the smallest chosen unit is cut off.
+    """
+    chosen = [unit for unit in UNIT_SECONDS if unit in units] or list(UNIT_SECONDS)[:3]
+    remaining = max(int(seconds), 0)
+    parts: list[tuple[int, str]] = []
+    for unit in chosen:
+        value, remaining = divmod(remaining, UNIT_SECONDS[unit])
+        singular, plural, english = _UNIT_LABELS[unit]
+        label = (singular if value == 1 else plural) if german else english
+        parts.append((value, label))
+    while len(parts) > 1 and parts[0][0] == 0:
+        parts.pop(0)
+    if len(parts) == 1 and parts[0][0] == 0 and seconds > 0:
+        singular, _plural, english = _UNIT_LABELS[chosen[-1]]
+        return f"< 1 {singular if german else english}"
+    return " ".join(f"{value} {label}" for value, label in parts)
+
+
+def vacation_end(
+    start: datetime | None,
+    ends: dict[str, datetime | None],
+    categories: list[str],
+) -> tuple[bool, datetime | None]:
+    """Return (open_end, last_end) of the vacation.
+
+    Only the given categories count (all if the list is empty). A category
+    whose end is not after the start is never active and is ignored.
+    """
+    relevant = [
+        ends.get(category)
+        for category in (categories or list(CATEGORIES))
+        if start is None or ends.get(category) is None or ends[category] > start
+    ]
+    if any(end is None for end in relevant):
+        return True, None
+    return False, max((end for end in relevant if end is not None), default=None)

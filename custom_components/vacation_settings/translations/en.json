@@ -19,7 +19,15 @@
           "heaters": "Heaters",
           "sockets": "Sockets",
           "automations": "Automations",
+          "countdown": "Countdown display",
           "save": "Save and finish"
+        }
+      },
+      "countdown": {
+        "title": "Countdown display",
+        "description": "Choose the units of the sensors \"Vacation starts in\" and \"Vacation ends in\". Seconds write a new value to the history every second.",
+        "data": {
+          "countdown_units": "Units"
         }
       },
       "heaters": {
@@ -60,6 +68,14 @@
     }
   },
   "selector": {
+    "countdown_unit": {
+      "options": {
+        "days": "Days",
+        "hours": "Hours",
+        "minutes": "Minutes",
+        "seconds": "Seconds"
+      }
+    },
     "socket_state": {
       "options": {
         "on": "On",
@@ -102,6 +118,12 @@
       }
     },
     "sensor": {
+      "countdown_start": {
+        "name": "Vacation starts in"
+      },
+      "countdown_end": {
+        "name": "Vacation ends in"
+      },
       "status": {
         "name": "Status",
         "state": {

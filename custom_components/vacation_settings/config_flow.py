@@ -19,9 +19,11 @@ from .const import (
     CAT_HEATERS,
     CAT_SOCKETS,
     CATEGORIES,
+    CONF_COUNTDOWN_UNITS,
     CONF_ENTITY_ID,
     CONF_STATE,
     CONF_TEMPERATURE,
+    DEFAULT_COUNTDOWN_UNITS,
     DEFAULT_MAX_TEMPERATURE,
     DEFAULT_MIN_TEMPERATURE,
     DEFAULT_TEMPERATURE,
@@ -29,6 +31,7 @@ from .const import (
     NAME,
     SOCKET_OFF,
     SOCKET_ON,
+    UNIT_SECONDS,
 )
 
 CONF_ENTITIES = "entities"
@@ -80,6 +83,12 @@ class VacationOptionsFlow(OptionsFlowWithReload):
                 cat: [dict(item) for item in self.config_entry.options.get(cat, [])]
                 for cat in CATEGORIES
             }
+            # Not a device category, but it has to survive saving.
+            self._options[CONF_COUNTDOWN_UNITS] = list(
+                self.config_entry.options.get(
+                    CONF_COUNTDOWN_UNITS, DEFAULT_COUNTDOWN_UNITS
+                )
+            )
         return self._options
 
     def _friendly_name(self, entity_id: str) -> str:
@@ -125,7 +134,40 @@ class VacationOptionsFlow(OptionsFlowWithReload):
         self._working_options()
         return self.async_show_menu(
             step_id="init",
-            menu_options=[CAT_HEATERS, CAT_SOCKETS, CAT_AUTOMATIONS, "save"],
+            menu_options=[
+                CAT_HEATERS,
+                CAT_SOCKETS,
+                CAT_AUTOMATIONS,
+                "countdown",
+                "save",
+            ],
+        )
+
+    async def async_step_countdown(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Choose the units of the countdown sensors."""
+        options = self._working_options()
+        if user_input is not None:
+            chosen = user_input.get(CONF_COUNTDOWN_UNITS) or DEFAULT_COUNTDOWN_UNITS
+            options[CONF_COUNTDOWN_UNITS] = list(chosen)
+            return await self.async_step_init()
+        return self.async_show_form(
+            step_id="countdown",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(
+                        CONF_COUNTDOWN_UNITS, default=options[CONF_COUNTDOWN_UNITS]
+                    ): selector.SelectSelector(
+                        selector.SelectSelectorConfig(
+                            options=list(UNIT_SECONDS),
+                            multiple=True,
+                            mode=selector.SelectSelectorMode.LIST,
+                            translation_key="countdown_unit",
+                        )
+                    )
+                }
+            ),
         )
 
     async def async_step_save(

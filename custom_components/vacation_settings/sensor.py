@@ -2,13 +2,18 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
+from homeassistant.core import callback
+from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.util import dt as dt_util
 
 from .const import (
     CATEGORIES,
+    CONF_COUNTDOWN_UNITS,
+    DEFAULT_COUNTDOWN_UNITS,
     KEY_END_AUTOMATIONS,
     KEY_END_HEATERS,
     KEY_END_SOCKETS,
@@ -16,7 +21,7 @@ from .const import (
     STATUS_OPTIONS,
 )
 from .entity import VacationEntity
-from .logic import first_invalid_end
+from .logic import countdown_text, first_invalid_end, vacation_end
 
 if TYPE_CHECKING:
     from datetime import datetime
@@ -35,7 +40,91 @@ async def async_setup_entry(
 ) -> None:
     """Set up the status sensor."""
     manager = entry.runtime_data
-    async_add_entities([VacationStatusSensor(manager), PauseUntilSensor(manager)])
+    async_add_entities(
+        [
+            VacationStatusSensor(manager),
+            PauseUntilSensor(manager),
+            StartCountdownSensor(manager),
+            EndCountdownSensor(manager),
+        ]
+    )
+
+
+class _CountdownSensor(SensorEntity, VacationEntity):
+    """A remaining time as text, in the units chosen in the options."""
+
+    _attr_icon = "mdi:timer-outline"
+
+    def __init__(self, manager: VacationManager, key: str) -> None:
+        """Initialize the sensor."""
+        VacationEntity.__init__(self, manager, key)
+
+    @property
+    def _units(self) -> list[str]:
+        """Return the units chosen in the options."""
+        options = self._manager.entry.options
+        return options.get(CONF_COUNTDOWN_UNITS) or DEFAULT_COUNTDOWN_UNITS
+
+    async def async_added_to_hass(self) -> None:
+        """Count down regularly, not only when the vacation changes."""
+        await super().async_added_to_hass()
+        # A state is only written when the text changes.
+        interval = timedelta(seconds=1 if "seconds" in self._units else 5)
+        self.async_on_remove(
+            async_track_time_interval(self.hass, self._async_tick, interval)
+        )
+
+    @callback
+    def _async_tick(self, now: datetime) -> None:
+        """Update the remaining time."""
+        self.async_write_ha_state()
+
+    def _text(self, target: datetime) -> str | None:
+        """Return the time until the target, None if it has passed."""
+        seconds = (target - dt_util.utcnow()).total_seconds()
+        if seconds <= 0:
+            return None
+        german = self.hass.config.language.startswith("de")
+        return countdown_text(seconds, self._units, german)
+
+
+class StartCountdownSensor(_CountdownSensor):
+    """Time until the vacation starts."""
+
+    def __init__(self, manager: VacationManager) -> None:
+        """Initialize the sensor."""
+        super().__init__(manager, "countdown_start")
+
+    @property
+    def native_value(self) -> str | None:
+        """Return the time until the start, None if nothing is scheduled."""
+        manager = self._manager
+        if not manager.enabled or manager.start is None:
+            return None
+        return self._text(manager.start)
+
+
+class EndCountdownSensor(_CountdownSensor):
+    """Time until the last of the ends of the running vacation."""
+
+    def __init__(self, manager: VacationManager) -> None:
+        """Initialize the sensor."""
+        super().__init__(manager, "countdown_end")
+
+    @property
+    def native_value(self) -> str | None:
+        """Return the remaining time, None if no vacation is running."""
+        manager = self._manager
+        if not manager.enabled or (
+            manager.start is not None and dt_util.utcnow() < manager.start
+        ):
+            return None
+        configured = [cat for cat in CATEGORIES if manager.devices(cat)]
+        open_end, end = vacation_end(manager.start, manager.ends, configured)
+        if open_end:
+            german = self.hass.config.language.startswith("de")
+            return "bis auf Widerruf" if german else "until cancelled"
+        return self._text(end) if end is not None else None
 
 
 class PauseUntilSensor(SensorEntity, VacationEntity):

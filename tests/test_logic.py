@@ -5,7 +5,9 @@ from datetime import datetime, timedelta, timezone
 from custom_components.vacation_settings.logic import (
     category_phase,
     first_invalid_end,
+    countdown_text,
     next_change,
+    vacation_end,
     overall_status,
 )
 
@@ -51,3 +53,16 @@ def test_end_must_be_after_start():
     ends = {"heaters": NOW, "sockets": None, "automations": None}
     assert first_invalid_end(NOW + HOUR, ends) == "end_heaters"
     assert first_invalid_end(NOW - HOUR, ends) is None
+
+
+def test_countdown_text_uses_chosen_units():
+    seconds = 2 * 86400 + 3 * 3600 + 4 * 60 + 5
+    assert countdown_text(seconds, ["days", "hours"], True) == "2 Tage 3 Std"
+    assert countdown_text(seconds, ["hours", "minutes"], False) == "51 h 4 min"
+    assert countdown_text(90, ["days"], True) == "< 1 Tag"
+
+
+def test_vacation_end_is_the_last_end():
+    ends = {"heaters": NOW + HOUR, "sockets": NOW + 2 * HOUR, "automations": None}
+    assert vacation_end(NOW, ends, ["heaters", "sockets"]) == (False, NOW + 2 * HOUR)
+    assert vacation_end(NOW, ends, []) == (True, None)

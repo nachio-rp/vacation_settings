@@ -19,7 +19,15 @@
           "heaters": "Heizkörper",
           "sockets": "Steckdosen",
           "automations": "Automationen",
+          "countdown": "Countdown-Anzeige",
           "save": "Speichern und beenden"
+        }
+      },
+      "countdown": {
+        "title": "Countdown-Anzeige",
+        "description": "Wähle die Einheiten der Sensoren „Urlaub beginnt in“ und „Urlaub endet in“. Sekunden schreiben jede Sekunde einen neuen Wert in den Verlauf.",
+        "data": {
+          "countdown_units": "Einheiten"
         }
       },
       "heaters": {
@@ -60,6 +68,14 @@
     }
   },
   "selector": {
+    "countdown_unit": {
+      "options": {
+        "days": "Tage",
+        "hours": "Stunden",
+        "minutes": "Minuten",
+        "seconds": "Sekunden"
+      }
+    },
     "socket_state": {
       "options": {
         "on": "Ein",
@@ -107,6 +123,12 @@
       }
     },
     "sensor": {
+      "countdown_start": {
+        "name": "Urlaub beginnt in"
+      },
+      "countdown_end": {
+        "name": "Urlaub endet in"
+      },
       "status": {
         "name": "Status",
         "state": {

@@ -57,6 +57,11 @@ PAUSE_MAX_HOURS = 20.0
 PAUSE_STEP_HOURS = 0.5
 PAUSE_DEFAULT_HOURS = 2.0
 
+# Countdown sensors: which units are shown.
+CONF_COUNTDOWN_UNITS = "countdown_units"
+UNIT_SECONDS = {"days": 86400, "hours": 3600, "minutes": 60, "seconds": 1}
+DEFAULT_COUNTDOWN_UNITS = ["days", "hours", "minutes"]
+
 SOCKET_ON = "on"
 SOCKET_OFF = "off"
 

@@ -118,6 +118,9 @@
       }
     },
     "sensor": {
+      "countdown_pause": {
+        "name": "Interruption ends in"
+      },
       "countdown_start": {
         "name": "Vacation starts in"
       },

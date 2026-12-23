@@ -46,6 +46,7 @@ async def async_setup_entry(
             PauseUntilSensor(manager),
             StartCountdownSensor(manager),
             EndCountdownSensor(manager),
+            PauseCountdownSensor(manager),
         ]
     )
 
@@ -174,3 +175,19 @@ class VacationStatusSensor(SensorEntity, VacationEntity):
             dt_util.as_local(next_change).isoformat() if next_change else None
         )
         return attributes
+
+
+class PauseCountdownSensor(_CountdownSensor):
+    """Time until the interruption is over."""
+
+    def __init__(self, manager: VacationManager) -> None:
+        """Initialize the sensor."""
+        super().__init__(manager, "countdown_pause")
+
+    @property
+    def native_value(self) -> str | None:
+        """Return the remaining time, None if nothing is interrupted."""
+        manager = self._manager
+        if not manager.pause_active or manager.pause_until is None:
+            return None
+        return self._text(manager.pause_until)

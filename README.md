@@ -34,6 +34,7 @@ Am Ende jeder Gruppe wird der **ursprüngliche Zustand wiederhergestellt**.
 | Regler **Dauer der Unterbrechung** | 0,5 bis 20 Stunden (in 0,5-Schritten). |
 | Schalter **Urlaub unterbrechen** | Ein = Unterbrechung für die eingestellte Dauer. Aus = sofort zurück in den Urlaub. |
 | Sensor **Unterbrechung bis** | Ende der laufenden Unterbrechung (sonst leer). |
+| Sensor **Unterbrechung endet in** | Restzeit der laufenden Unterbrechung, in denselben Einheiten wie die Countdowns (sonst leer). |
 | Sensor **Urlaub beginnt in** | Restzeit bis zum Start (leer, wenn nichts geplant ist). |
 | Sensor **Urlaub endet in** | Restzeit bis zum letzten Ende, ohne Ende "bis auf Widerruf". Einheiten unter **Konfigurieren** → **Countdown-Anzeige** (Tage, Stunden, Minuten, Sekunden). |
 
@@ -94,6 +95,7 @@ At the end of each group the **original state is restored**.
 | **Interruption duration** slider | 0.5 to 20 hours (0.5 steps). |
 | Switch **Interrupt vacation** | On = interruption for the chosen duration. Off = back to vacation right away. |
 | **Interruption until** sensor | End of the running interruption (empty otherwise). |
+| **Interruption ends in** sensor | Time left of the running interruption, in the same units as the countdowns (empty otherwise). |
 | **Vacation starts in** sensor | Time left until the start (empty if nothing is scheduled). |
 | **Vacation ends in** sensor | Time left until the last end, "until cancelled" without one. Units under **Configure** → **Countdown display** (days, hours, minutes, seconds). |
 

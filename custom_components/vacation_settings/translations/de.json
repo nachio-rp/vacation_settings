@@ -123,6 +123,9 @@
       }
     },
     "sensor": {
+      "countdown_pause": {
+        "name": "Unterbrechung endet in"
+      },
       "countdown_start": {
         "name": "Urlaub beginnt in"
       },

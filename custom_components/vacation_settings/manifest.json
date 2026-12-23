@@ -1,6 +1,6 @@
 {
   "domain": "vacation_settings",
-  "name": "Urlaubseinstellungen",
+  "name": "Vacation settings",
   "categories": ["climate.thermostats_heating", "plugs_switches"],
   "codeowners": ["@nachio-rp"],
   "config_flow": true,
@@ -10,5 +10,5 @@
   "issue_tracker": "https://github.com/nachio-rp/vacation_settings/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.4.0"
+  "version": "0.4.1"
 }

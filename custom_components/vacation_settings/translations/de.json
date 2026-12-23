@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Urlaubseinstellungen",
+        "title": "Vacation settings",
         "description": "Mit dieser Integration stellst du Heizkörper auf eine feste Temperatur, schaltest Steckdosen auf einen festen Zustand und deaktivierst Automationen – für einen frei wählbaren Zeitraum. Die Geräte wählst du danach unter „Konfigurieren“ aus."
       }
     },
@@ -13,7 +13,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "Urlaubseinstellungen",
+        "title": "Vacation settings",
         "description": "Wähle, was du ändern möchtest. Mit „Speichern“ werden alle Änderungen übernommen.",
         "menu_options": {
           "heaters": "Heizkörper",

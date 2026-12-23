@@ -6,6 +6,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 
+from .const import NAME
 from .manager import VacationManager
 
 PLATFORMS: list[Platform] = [
@@ -18,9 +19,16 @@ PLATFORMS: list[Platform] = [
 
 type VacationConfigEntry = ConfigEntry[VacationManager]
 
+# Default title of entries created up to version 0.4.0.
+OLD_TITLE = "Urlaubseinstellungen"
+
 
 async def async_setup_entry(hass: HomeAssistant, entry: VacationConfigEntry) -> bool:
     """Set up Vacation settings from a config entry."""
+    # Only the old default title is replaced, a title chosen by the user stays.
+    if entry.title == OLD_TITLE:
+        hass.config_entries.async_update_entry(entry, title=NAME)
+
     manager = VacationManager(hass, entry)
     await manager.async_load()
     entry.runtime_data = manager

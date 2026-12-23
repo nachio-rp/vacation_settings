@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "vacation_settings"
-NAME = "Urlaubseinstellungen"
+NAME = "Vacation settings"
 
 STORAGE_VERSION = 1
 

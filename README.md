@@ -18,8 +18,8 @@ Am Ende jeder Gruppe wird der **ursprüngliche Zustand wiederhergestellt**.
 
 1. HACS → drei Punkte oben rechts → **Benutzerdefinierte Repositories**.
 2. Repository-URL einfügen, Typ **Integration** wählen, hinzufügen.
-3. „Urlaubseinstellungen“ in HACS installieren und Home Assistant neu starten.
-4. Einstellungen → Geräte & Dienste → **Integration hinzufügen** → „Urlaubseinstellungen“.
+3. „Vacation settings“ in HACS installieren und Home Assistant neu starten.
+4. Einstellungen → Geräte & Dienste → **Integration hinzufügen** → „Vacation settings“.
 5. Beim Eintrag auf **Konfigurieren** klicken und Heizkörper, Steckdosen und Automationen auswählen.
 
 ### Bedienung
@@ -79,8 +79,8 @@ At the end of each group the **original state is restored**.
 
 1. HACS → three dots top right → **Custom repositories**.
 2. Paste the repository URL, choose type **Integration**, add.
-3. Install "Urlaubseinstellungen" in HACS and restart Home Assistant.
-4. Settings → Devices & services → **Add integration** → "Urlaubseinstellungen".
+3. Install "Vacation settings" in HACS and restart Home Assistant.
+4. Settings → Devices & services → **Add integration** → "Vacation settings".
 5. Click **Configure** on the entry and choose heaters, sockets and automations.
 
 ### Usage
